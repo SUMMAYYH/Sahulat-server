@@ -1,12 +1,14 @@
 const { Server } = require('socket.io');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const connectDB = require('../config/db');
 const corsOrigin = require('../config/corsOrigin');
 
 let ioInstance = null;
 
-function initSocket(httpServer) {
+function initSocket(httpServer, { path = '/socket.io' } = {}) {
   const io = new Server(httpServer, {
+    path,
     cors: {
       origin: corsOrigin,
       credentials: true
@@ -25,6 +27,7 @@ function initSocket(httpServer) {
       }
 
       const payload = jwt.verify(rawToken, process.env.JWT_SECRET);
+      await connectDB();
       const user = await User.findById(payload.sub).select('name email role providerProfile.isVerified');
       if (!user) {
         return next(new Error('Authentication error: User not found'));
