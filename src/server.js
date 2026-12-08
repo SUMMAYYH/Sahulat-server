@@ -1,13 +1,8 @@
 require('dotenv').config();
-const http = require('http');
-const app = require('./app');
+const server = require('./app');
 const connectDB = require('./config/db');
-const { initSocket } = require('./sockets');
 
 const PORT = process.env.PORT || 5000;
-const server = http.createServer(app);
-
-initSocket(server);
 
 async function start() {
   try {

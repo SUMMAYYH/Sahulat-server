@@ -1,8 +1,10 @@
 const express = require('express');
 const cors = require('cors');
 const morgan = require('morgan');
+const http = require('http');
 const corsOrigin = require('./config/corsOrigin');
 const connectDB = require('./config/db');
+const { initSocket } = require('./sockets');
 
 const authRoutes = require('./routes/auth');
 const serviceRoutes = require('./routes/services');
@@ -58,4 +60,8 @@ app.use((_req, res) => {
 
 app.use(errorHandler);
 
-module.exports = app;
+const server = http.createServer(app);
+
+initSocket(server);
+
+module.exports = server;
