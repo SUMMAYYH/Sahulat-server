@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const morgan = require('morgan');
 const corsOrigin = require('./config/corsOrigin');
+const connectDB = require('./config/db');
 
 const authRoutes = require('./routes/auth');
 const serviceRoutes = require('./routes/services');
@@ -31,6 +32,15 @@ app.get('/api/health', (_req, res) => {
     service: 'Sahulat API (MERN + Socket.IO)',
     timestamp: new Date().toISOString()
   });
+});
+
+app.use('/api', async (_req, _res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    next(err);
+  }
 });
 
 app.use('/api/auth', authRoutes);
